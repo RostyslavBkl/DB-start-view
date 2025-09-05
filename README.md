@@ -1,6 +1,6 @@
-Enum-и
+#Enum-и
 
-sex
+##sex
 
 male | female | other — контрольований перелік для статі користувача.
 
@@ -12,11 +12,11 @@ weight_unit
 
 kg | lb | st_lb — формат відображення/вводу ваги в UI.
 
-meal_type
+##meal_type
 
 breakfast | lunch | dinner | snack | other — категорія прийому їжі.
 
-timezones
+##timezones
 
 Призначення: довідник IANA-таймзон для валідації й зовнішніх ключів.
 
@@ -28,8 +28,8 @@ user_profiles.timezone -> timezones.tz_name
 
 diary_days.timezone -> timezones.tz_name
 
-Таблиці
-users
+#Таблиці
+##users
 
 Призначення: облікові записи.
 
