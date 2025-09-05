@@ -4,34 +4,34 @@
 
 male | female | other — контрольований перелік для статі користувача.
 
-height_unit
+## height_unit
 
 cm | in | ft_in — формат відображення/вводу зросту в UI.
 
-weight_unit
+## weight_unit
 
 kg | lb | st_lb — формат відображення/вводу ваги в UI.
 
-##meal_type
+## meal_type
 
 breakfast | lunch | dinner | snack | other — категорія прийому їжі.
 
-##timezones
+## timezones
 
 Призначення: довідник IANA-таймзон для валідації й зовнішніх ключів.
 
 tz_name text [pk] — унікальна назва TZ (наприклад, Europe/Kyiv, America/New_York).
 
-Зв’язки (FK):
+### Зв’язки (FK):
 
 user_profiles.timezone -> timezones.tz_name
 
 diary_days.timezone -> timezones.tz_name
 
-#Таблиці
-##users
+# Таблиці
+## users
 
-Призначення: облікові записи.
+### Призначення: облікові записи.
 
 id bigserial [pk] — сурогатний первинний ключ.
 
@@ -41,7 +41,7 @@ password_hash text — хеш пароля.
 
 created_at timestamptz [not null, default: now()] — штамп створення.
 
-Зв’язки (1 → ∞):
+### Зв’язки (1 → ∞):
 
 user_profiles.user_id
 
@@ -51,9 +51,9 @@ recipes.user_id
 
 diary_days.user_id
 
-user_profiles
+## user_profiles
 
-Призначення: персональні дані й налаштування одиниць виміру.
+### Призначення: персональні дані й налаштування одиниць виміру.
 
 user_id bigint [pk, ref: > users.id, not null] — 1:1 із users.
 
@@ -73,13 +73,13 @@ preferred_weight_unit weight_unit [not null, default: 'kg']
 
 timezone text [not null, ref: > timezones.tz_name] — поточна IANA-таймзона профілю.
 
-Інваріанти/нотатки:
+### Інваріанти/нотатки:
 
 Зберігаємо канонічно (см/кг), UI конвертує туди-й-назад за преференціями.
 
-nutrition_goals
+## nutrition_goals
 
-Призначення: часові інтервали цілей харчування.
+### Призначення: часові інтервали цілей харчування.
 
 id bigserial [pk]
 
@@ -97,13 +97,13 @@ fat_g numeric(7,2)
 
 carbs_g numeric(7,2)
 
-Рекомендації:
+### Рекомендації:
 
 Логіка перетинів інтервалів — у застосунку або через унікальні часткові індекси.
 
-recipes
+## recipes
 
-Призначення: користувацькі страви, що складаються з інгредієнтів.
+### Призначення: користувацькі страви, що складаються з інгредієнтів.
 
 id bigserial [pk]
 
@@ -113,19 +113,19 @@ name text [not null]
 
 servings numeric(8,3) [not null]
 
-Індекси:
+### Індекси:
 
 (user_id, name) [unique]
 
-Зв’язки (1 → ∞):
+### Зв’язки (1 → ∞):
 
 recipe_items.recipe_id
 
 meal_items.recipe_id (опосередковано)
 
-recipe_items
+## recipe_items
 
-Призначення: інгредієнти рецепта у грамах, з посиланням на зовнішній продукт FatSecret.
+### Призначення: інгредієнти рецепта у грамах, з посиланням на зовнішній продукт FatSecret.
 
 recipe_id bigint [not null, ref: > recipes.id]
 
@@ -135,17 +135,17 @@ fatsecret_food_id text [not null]
 
 grams numeric(12,4) [not null]
 
-Первинний ключ: (recipe_id, line_no)
+### Первинний ключ: (recipe_id, line_no)
 
-Інваріанти:
+### Інваріанти:
 
 grams > 0 (валідувати в БД/коді).
 
 Розрахунок нутрієнтів виконується у застосунку.
 
-diary_days
+## diary_days
 
-Призначення: денні записи щоденника з фіксацією локальної дати й таймзони.
+### Призначення: денні записи щоденника з фіксацією локальної дати й таймзони.
 
 id bigserial [pk]
 
@@ -159,17 +159,17 @@ note text
 
 planned boolean [not null, default: false]
 
-Індекси:
+### Індекси:
 
 (user_id, date, timezone) [unique]
 
-Зв’язки (1 → ∞):
+### Зв’язки (1 → ∞):
 
 meals.diary_day_id
 
-meals
+## meals
 
-Призначення: прийоми їжі в межах дня.
+### Призначення: прийоми їжі в межах дня.
 
 id bigserial [pk]
 
@@ -179,17 +179,17 @@ meal_type meal_type [not null]
 
 name text
 
-Зв’язки (1 → ∞):
+### Зв’язки (1 → ∞):
 
 meal_items.meal_id
 
-Рекомендації:
+### Рекомендації:
 
 Додати sort_order, created_at, updated_at для стабільного UI й аудиту.
 
-meal_items
+## meal_items
 
-Призначення: конкретні позиції прийому.
+### Призначення: конкретні позиції прийому.
 
 id bigserial [pk]
 
@@ -203,7 +203,7 @@ grams numeric(12,4)
 
 recipe_servings numeric(10,3)
 
-Інваріанти:
+### Інваріанти:
 
 Взаємовиключність: або (fatsecret_food_id + grams > 0), або (recipe_id + recipe_servings > 0).
 
@@ -211,13 +211,13 @@ recipe_servings numeric(10,3)
 
 Нульові/негативні кількості — заборонені.
 
-Агрегації (у застосунку):
+### Агрегації (у застосунку):
 
 Якщо fatsecret_food_id → нутрієнти = (grams / 100) × профіль_на_100г.
 
 Якщо recipe_id → нутрієнти = per_serving(recipe) × recipe_servings.
 
-Референси (зведено)
+### Референси (зведено)
 
 user_profiles.user_id → users.id (1:1)
 
@@ -239,7 +239,7 @@ meal_items.meal_id → meals.id (1:∞)
 
 meal_items.recipe_id → recipes.id (опціонально)
 
-Індекси (зведено)
+### Індекси (зведено)
 
 users.email [unique]
 
@@ -249,13 +249,13 @@ diary_days (user_id, date, timezone) [unique]
 
 meals(diary_day_id), meal_items(meal_id), recipe_items(recipe_id) — залежно від патернів запитів.
 
-Короткі пояснення для бізнес/команди
+## Короткі пояснення для бізнес/команди
 
-Канонічні одиниці:
+### Канонічні одиниці:
 У БД зберігаємо зріст/вагу/їжу в см/кг/грамах для точних розрахунків. Користувач бачить і вводить у своїх одиницях — це керується preferred_height_unit та preferred_weight_unit.
 
-Рецепти vs інгредієнти:
+### Рецепти vs інгредієнти:
 Складні страви збираємо з інгредієнтів (грами × профіль на 100 г). У щоденнику можна логувати або як рецепт, або як набір інгредієнтів.
 
-Таймзони:
+### Таймзони:
 Локальна дата дня/логів не «пливе» при зміні налаштувань. Ми фіксуємо TZ на момент запису і валідуємо її через довідник timezones.
